@@ -1,0 +1,22 @@
+# secrets
+.env
+*.json.key
+*-sa-key.json
+
+# terraform
+terraform/.terraform/
+*.tfstate
+*.tfstate.*
+*.tfplan
+crash.log
+
+# python / dbt / airflow
+.venv/
+__pycache__/
+paysim_dbt/target/
+paysim_dbt/dbt_packages/
+paysim_dbt/logs/
+airflow/logs/
+
+# data (PaySim CSV is ~470MB)
+data/
