@@ -41,6 +41,35 @@ resource "docker_container" "kafka" {
     "KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS=0",
     "KAFKA_AUTO_CREATE_TOPICS_ENABLE=false",
   ]
+
+  # Docker itself checks the broker answers; runs inside the container, so no host-shell quoting
+  healthcheck {
+    test         = ["CMD-SHELL", "/opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --list"]
+    interval     = "5s"
+    timeout      = "15s"
+    start_period = "10s"
+    retries      = 20
+  }
+
+  # Terraform doesn't mark the container created until it is healthy
+  wait         = true
+  wait_timeout = 180
+}
+
+locals {
+  kafka_topics = {
+    "paysim.transactions" = 3 # partitions; keyed by account, so one account always lands in one partition
+  }
+}
+
+# Broker is guaranteed healthy by now, so this is a plain command: no loop, no nested quotes
+resource "terraform_data" "kafka_topics" {
+  for_each         = local.kafka_topics
+  triggers_replace = [docker_container.kafka.id]
+
+  provisioner "local-exec" {
+    command = "docker exec kafka /opt/kafka/bin/kafka-topics.sh --bootstrap-server kafka:19092 --create --if-not-exists --topic ${each.key} --partitions ${each.value} --replication-factor 1"
+  }
 }
 
 output "kafka_bootstrap_external" {
