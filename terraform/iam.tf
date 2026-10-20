@@ -20,7 +20,7 @@ resource "google_bigquery_dataset_iam_member" "pipeline_editor" {
 }
 
 # Run query jobs. Project-level by necessity; _member is additive, so
-# Project 1's existing role holders are untouched.
+
 resource "google_project_iam_member" "pipeline_job_user" {
   project = var.project_id
   role    = "roles/bigquery.jobUser"
