@@ -1,0 +1,41 @@
+version: 2
+
+models:
+  - name: stg_paysim__transactions
+    description: "One row per PaySim transaction message, renamed and typed. No filtering."
+    columns:
+      - name: message_id
+        description: "Primary key: Kafka partition and offset."
+        data_tests: [unique, not_null]
+      - name: event_time
+        description: "Simulated event time, hour granularity."
+        data_tests: [not_null]
+      - name: transaction_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["cash_out", "payment", "cash_in", "transfer", "debit"]
+      - name: amount
+        description: "Transaction amount, exact NUMERIC."
+        data_tests: [not_null]
+      - name: dest_account_id
+        description: "Receiving account; the Kafka message key."
+        data_tests: [not_null]
+      - name: dest_account_type
+        description: "merchant if the account ID starts with M, otherwise customer."
+      - name: is_fraud
+        description: "PaySim's ground-truth fraud label, kept for evaluation only."
+
+  - name: stg_paysim__dest_velocity_hourly
+    description: "One row per receiving account per event-time hour, as finalised by the stream."
+    columns:
+      - name: account_hour_id
+        description: "Primary key: receiving account and hour."
+        data_tests: [unique, not_null]
+      - name: dest_account_id
+        data_tests: [not_null]
+      - name: window_start
+        data_tests: [not_null]
+      - name: tx_count
+        description: "Transactions received in the hour."
+        data_tests: [not_null]

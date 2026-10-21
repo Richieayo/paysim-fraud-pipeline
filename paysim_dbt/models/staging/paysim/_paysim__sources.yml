@@ -1,0 +1,35 @@
+
+version: 2
+
+sources:
+  - name: paysim
+    description: "PaySim mobile-money transactions, streamed Kafka -> Spark -> BigQuery."
+    database: "{{ env_var('GCP_PROJECT_ID') }}"
+    schema: paysim_raw
+    config:
+      # Freshness uses the pipeline's real clock (ingested_at), never the simulated event_time
+      loaded_at_field: ingested_at
+      freshness:
+        warn_after: {count: 12, period: hour}
+        error_after: {count: 48, period: hour}
+
+    tables:
+      - name: transactions
+        description: "One row per Kafka message: every PaySim event, including late arrivals."
+        columns:
+          - name: kafka_partition
+            description: "Kafka partition the message was read from."
+          - name: kafka_offset
+            description: "Position within the partition; with kafka_partition, identifies one message."
+          - name: event_time
+            description: "Simulated time: 2026-01-01 00:00 UTC + (step - 1) hours."
+          - name: ingested_at
+            description: "When Spark wrote the row to BigQuery (real time)."
+
+      - name: dest_velocity_hourly
+        description: "Hourly inflow per receiving account, written once the watermark closes each window."
+        columns:
+          - name: window_start
+            description: "Start of the one-hour event-time window."
+          - name: nameDest
+            description: "Receiving account."

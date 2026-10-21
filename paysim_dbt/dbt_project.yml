@@ -1,0 +1,22 @@
+name: paysim
+version: "1.0.0"
+profile: paysim
+
+model-paths: ["models"]
+macro-paths: ["macros"]
+test-paths: ["tests"]
+clean-targets: ["target", "dbt_packages"]
+
+models:
+  paysim:
+    +meta:
+      owner: "richard.wale-awe"   # every model has an accountable owner
+    staging:
+      +schema: paysim_staging
+      +materialized: view         # thin renaming layer, nothing worth storing
+    intermediate:
+      +schema: paysim_intermediate
+      +materialized: view
+    marts:
+      +schema: paysim_marts
+      +materialized: table
