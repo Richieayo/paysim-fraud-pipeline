@@ -1,0 +1,45 @@
+
+version: 2
+
+models:
+  - name: int_paysim__dest_hourly_inflow
+    description: >
+      Hourly inflow per receiving account, recomputed from raw transactions so late events
+      are included. Incremental with a {{ var('lookback_hours') }}-hour event-time lookback
+      (3x the stream's 2-hour watermark).
+    columns:
+      - name: account_hour_id
+        description: "Primary key: receiving account and hour."
+        data_tests: [unique, not_null]
+      - name: hour_start
+        data_tests: [not_null]
+      - name: tx_count
+        data_tests: [not_null]
+      - name: distinct_senders
+        description: "Distinct sending accounts in the hour. Non-additive: never sum across hours."
+
+  - name: int_paysim__dest_account_features
+    description: >
+        Rolling 24-hour inflow features per receiving account, one row per active account-hour.
+    columns:
+      - name: account_hour_id
+        description: "Primary key: receiving account and hour."
+        data_tests: [unique, not_null]
+      - name: risky_tx_count_24h
+        description: "TRANSFER + CASH_OUT received in the trailing 24 hours."
+        data_tests: [not_null]
+
+  - name: int_paysim__transactions_flagged
+    description: >
+      One row per transaction with rule-based fraud signals and an is_suspicious verdict.
+      Thresholds are dbt vars set from domain reasoning, not tuned against is_fraud.
+    columns:
+      - name: message_id
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: risky_tx_count_24h
+        description: "Receiver's 24h TRANSFER + CASH_OUT count as of this hour."
+        data_tests: [not_null]
+      - name: is_suspicious
+        description: "Risky type AND at least one of: high value, origin drained, high-velocity receiver."
+        data_tests: [not_null]

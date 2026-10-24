@@ -7,6 +7,13 @@ macro-paths: ["macros"]
 test-paths: ["tests"]
 clean-targets: ["target", "dbt_packages"]
 
+vars:
+  # Incremental lookback for late data: 3x the stream's 2-hour watermark.
+  # Events later than this need a --full-refresh to be counted.
+  lookback_hours: 6
+  high_value_amount: 200000         # PaySim's own isFlaggedFraud rule threshold
+  high_velocity_risky_tx_24h: 13    # p99 of customer account-hours
+
 models:
   paysim:
     +meta:
