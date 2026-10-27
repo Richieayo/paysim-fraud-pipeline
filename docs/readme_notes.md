@@ -67,3 +67,4 @@
 - Better precision would need a trained model; out of scope for an analytics engineering build.
 - Known PaySim artefact (fraud transfers often don't update the receiver's balance) deliberately
   not used: it reflects how the simulation was built, not real criminal behaviour.
+- dim_accounts: 345,272 merchants received 345,303 payments, so nearly every merchant ID appears once; like senders, PaySim mostly generates fresh IDs. Only customer receivers repeat meaningfully.

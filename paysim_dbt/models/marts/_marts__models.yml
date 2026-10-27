@@ -1,0 +1,64 @@
+version: 2
+
+models:
+  - name: dim_accounts
+    description: "One row per account seen as a sender or receiver."
+    columns:
+      - name: account_id
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: account_type
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["merchant", "customer"]
+
+  - name: fct_transactions
+    description: "One row per transaction, with balances, fraud signals, the is_suspicious verdict and the ground-truth label."
+    columns:
+      - name: message_id
+        description: "Primary key."
+        data_tests: [unique, not_null]
+      - name: origin_account_id
+        description: "Sending account; every value must exist in dim_accounts."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_id
+      - name: dest_account_id
+        description: "Receiving account; every value must exist in dim_accounts."
+        data_tests:
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('dim_accounts')
+                field: account_id
+      - name: amount
+        data_tests: [not_null]
+
+  - name: fct_fraud_alerts
+    description: "Suspicious transactions only, with the signals that fired and the eventual outcome."
+    columns:
+      - name: message_id
+        description: "Primary key; every alert is a transaction in fct_transactions."
+        data_tests:
+          - unique
+          - not_null
+          - relationships:
+              arguments:
+                to: ref('fct_transactions')
+                field: message_id
+      - name: alert_outcome
+        data_tests:
+          - accepted_values:
+              arguments:
+                values: ["confirmed_fraud", "false_positive"]
+
+  - name: rule_performance
+    description: "Recall and precision of each fraud rule against the is_fraud label, rebuilt every run."
+    columns:
+      - name: rule_name
+        description: "Primary key."
+        data_tests: [unique, not_null]
