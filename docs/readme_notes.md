@@ -77,3 +77,4 @@
   fingerprint identical for the hourly model, fct_transactions and dim_accounts.
 - Cross-model reconciliation: total amount is 163,817,592,495.44 in the hourly model, the fact and
   the account dimension, three different grains agreeing to the cent.
+- Backfill path tested: re-running 2026-01-02 through the backfill vars, then rebuilding downstream, left counts, totals and key fingerprints identical across all three check tables.

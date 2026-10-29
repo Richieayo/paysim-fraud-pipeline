@@ -17,11 +17,17 @@ with transactions as (
     from {{ ref('stg_paysim__transactions') }}
 
     {% if is_incremental() %}
-    -- Reprocess only the most recent hours, reaching back far enough to catch late events
+        {% if var('backfill_start', none) is not none %}
+    -- Backfill: reprocess exactly the requested event-time range (start inclusive, end exclusive)
+    where event_time >= timestamp('{{ var("backfill_start") }}')
+      and event_time <  timestamp('{{ var("backfill_end") }}')
+        {% else %}
+    -- Normal run: reprocess the most recent hours, far enough back to catch late events
     where event_time >= (
         select timestamp_sub(max(hour_start), interval {{ var('lookback_hours') }} hour)
         from {{ this }}
     )
+        {% endif %}
     {% endif %}
 
 ),
