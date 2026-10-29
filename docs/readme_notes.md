@@ -68,3 +68,12 @@
 - Known PaySim artefact (fraud transfers often don't update the receiver's balance) deliberately
   not used: it reflects how the simulation was built, not real criminal behaviour.
 - dim_accounts: 345,272 merchants received 345,303 payments, so nearly every merchant ID appears once; like senders, PaySim mostly generates fresh IDs. Only customer receivers repeat meaningfully.
+- Test severity by column role: keys, relationships and allowed categories are `error` (a
+  failure skips everything downstream); known PaySim artefacts like origin balances not
+  reconciling are `warn` (reported with a count on every run, never blocking).
+- Failing-test demo: removing "debit" from accepted transaction types made staging fail and
+  every intermediate model and mart SKIP, so bad data stops at staging.
+- Idempotency: two consecutive `dbt run`s left row counts, totals and a BIT_XOR(FARM_FINGERPRINT(key))
+  fingerprint identical for the hourly model, fct_transactions and dim_accounts.
+- Cross-model reconciliation: total amount is 163,817,592,495.44 in the hourly model, the fact and
+  the account dimension, three different grains agreeing to the cent.

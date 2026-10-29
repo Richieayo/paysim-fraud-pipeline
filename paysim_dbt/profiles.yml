@@ -9,4 +9,14 @@ paysim:
       dataset: paysim_staging                     # default only; models route via +schema
       threads: 4
       job_execution_timeout_seconds: 300
+      priority: interactive    
+      
+    audit:
+      type: bigquery
+      method: oauth
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      location: "{{ env_var('GCP_REGION') }}"
+      dataset: paysim_audit                       # shadow: every model lands here
+      threads: 4
+      job_execution_timeout_seconds: 300
       priority: interactive
