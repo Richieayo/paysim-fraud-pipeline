@@ -78,3 +78,4 @@
 - Cross-model reconciliation: total amount is 163,817,592,495.44 in the hourly model, the fact and
   the account dimension, three different grains agreeing to the cent.
 - Backfill path tested: re-running 2026-01-02 through the backfill vars, then rebuilding downstream, left counts, totals and key fingerprints identical across all three check tables.
+- Airflow runs dbt as the paysim-pipeline service account (key mounted read-only), never as a person: the least-privilege IAM from Day 2 is exercised on every run. Laptop development uses personal OAuth (dev/audit targets).

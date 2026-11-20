@@ -20,3 +20,23 @@ paysim:
       threads: 4
       job_execution_timeout_seconds: 300
       priority: interactive
+    sa:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_KEYFILE') }}"     # path differs on laptop vs container
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      location: "{{ env_var('GCP_REGION') }}"
+      dataset: paysim_staging
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
+    sa_audit:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_KEYFILE') }}"
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      location: "{{ env_var('GCP_REGION') }}"
+      dataset: paysim_audit
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
