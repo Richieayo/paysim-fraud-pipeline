@@ -47,3 +47,8 @@ exactly the intended ones. Then publish:
 - Total amount agrees across int_paysim__dest_hourly_inflow, fct_transactions and dim_accounts.
 - SUM(tx_count) in the hourly model equals COUNT(*) in paysim_raw.transactions.
 - `uv run dbt source freshness` reflects the latest ingestion.
+
+## Running a backfill through Airflow
+Trigger `paysim_fraud_pipeline` and fill in `backfill_start` / `backfill_end` (whole hours,
+end exclusive). The shadow build reprocesses that range, all tests run, and the marts are
+promoted only if they pass. Check the exact command in the task's Rendered Templates tab.

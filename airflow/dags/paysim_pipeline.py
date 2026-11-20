@@ -1,7 +1,7 @@
 from datetime import datetime, timedelta
 
 from airflow.providers.standard.operators.bash import BashOperator
-from airflow.sdk import DAG
+from airflow.sdk import DAG, Param
 
 DBT = "/opt/dbt-venv/bin/dbt"
 PROJECT_DIR = "/opt/repo/paysim_dbt"
@@ -22,6 +22,16 @@ with DAG(
     max_active_runs=1,
     default_args=default_args,
     tags=["paysim", "dbt", "fraud"],
+        params={
+        "backfill_start": Param(
+            "", type="string",
+            description="Backfill start, whole hour, inclusive, e.g. 2026-01-02 00:00:00. Leave blank for a normal run.",
+        ),
+        "backfill_end": Param(
+            "", type="string",
+            description="Backfill end, whole hour, exclusive, e.g. 2026-01-03 00:00:00.",
+        ),
+    },
 ) as dag:
 
     source_freshness = BashOperator(
@@ -31,7 +41,13 @@ with DAG(
 
     dbt_build_shadow = BashOperator(
         task_id="dbt_build_shadow",
-        bash_command=f"{DBT} build {DBT_ARGS} --target sa_audit",
+        bash_command=(
+            f"{DBT} build {DBT_ARGS} --target sa_audit"
+            "{% if params.backfill_start %}"
+            " --vars '{\"backfill_start\": \"{{ params.backfill_start }}\", "
+            "\"backfill_end\": \"{{ params.backfill_end }}\"}'"
+            "{% endif %}"
+        ),
     )
 
     promote_marts = BashOperator(
