@@ -40,3 +40,13 @@ paysim:
       threads: 4
       job_execution_timeout_seconds: 300
       priority: interactive
+    ci:
+      type: bigquery
+      method: service-account
+      keyfile: "{{ env_var('DBT_KEYFILE') }}"     # in GitHub Actions: the GCP_CI_SA_KEY secret, written to a temp file
+      project: "{{ env_var('GCP_PROJECT_ID') }}"
+      location: "{{ env_var('GCP_REGION') }}"
+      dataset: paysim_ci                          # every model lands here, like the shadow
+      threads: 4
+      job_execution_timeout_seconds: 300
+      priority: interactive
