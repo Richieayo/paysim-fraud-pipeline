@@ -20,3 +20,6 @@ airflow/logs/
 
 # data (PaySim CSV is ~470MB)
 data/
+# editor and stray dbt logs
+.vscode/
+logs/

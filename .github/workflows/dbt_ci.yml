@@ -1,0 +1,55 @@
+name: dbt CI
+
+on:
+  pull_request:
+    branches: [main]
+  workflow_dispatch:            # lets you run it by hand from the Actions tab
+
+concurrency:
+  group: dbt-ci                 # one run at a time: every run shares the paysim_ci dataset
+  cancel-in-progress: false
+
+permissions:
+  contents: read
+
+env:
+  GCP_PROJECT_ID: ${{ vars.GCP_PROJECT_ID }}
+  GCP_REGION: ${{ vars.GCP_REGION }}
+
+jobs:
+  checklist:
+    name: Conventions checklist
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: paysim_dbt
+    env:
+      DBT_KEYFILE: unused       # parse never opens it: this job has no credentials
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - run: uv run dbt parse --target ci
+      - run: uv run python ../scripts/check_dbt_conventions.py target/manifest.json
+
+  build:
+    name: dbt build (paysim_ci)
+    needs: checklist            # no BigQuery cost if conventions already fail
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: paysim_dbt
+    steps:
+      - uses: actions/checkout@v4
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --frozen
+      - name: Write service-account key to a temp file
+        env:
+          GCP_CI_SA_KEY: ${{ secrets.GCP_CI_SA_KEY }}
+        run: |
+          printf '%s' "$GCP_CI_SA_KEY" > "$RUNNER_TEMP/sa.json"
+          echo "DBT_KEYFILE=$RUNNER_TEMP/sa.json" >> "$GITHUB_ENV"
+      - run: uv run dbt build --target ci --full-refresh
+      - name: Remove key
+        if: always()
+        run: rm -f "$RUNNER_TEMP/sa.json"
